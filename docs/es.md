@@ -22,4 +22,4 @@ Si faltan portadas, espera a que se cargue la página y vuelve a escanear. Para 
 
 ## Licencia
 
-Puedes compartir y modificar la extensión y la documentación para fines no comerciales. Atribuye la autoría a JasenYan, enlaza la licencia e indica los cambios. [CC BY-NC 4.0](../LICENSE.md)
+JasenYan dedica el código fuente original y la documentación al dominio público mediante [CC0 1.0 Universal](../LICENSE.md). Se permite copiar, modificar, redistribuir y usar comercialmente sin atribución.

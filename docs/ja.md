@@ -22,4 +22,4 @@ PlayStation Store、Nintendo eShop（Nintendo.com）、Xbox Store（Xbox.com）�
 
 ## ライセンス
 
-非営利目的でプラグインと文書を共有・改変できます。JasenYan のクレジットとライセンスへのリンクを表示し、変更があれば明記してください。 [CC BY-NC 4.0](../LICENSE.md)
+JasenYan はオリジナルのソースコードと文書を [CC0 1.0 全世界](../LICENSE.md) の下でパブリックドメインに提供します。クレジット表記なしで複製、改変、再配布、商用利用ができます。

@@ -22,4 +22,4 @@ PlayStation Store, Nintendo eShop(Nintendo.com) 또는 Xbox Store(Xbox.com)를 �
 
 ## 라이선스
 
-비상업적 목적으로 확장 프로그램과 문서를 공유하거나 수정할 수 있습니다. JasenYan을 표시하고 라이선스 링크와 변경 사항을 명시하세요. [CC BY-NC 4.0](../LICENSE.md)
+JasenYan은 원본 소스 코드와 문서를 [CC0 1.0 Universal](../LICENSE.md)에 따라 퍼블릭 도메인에 기증합니다. 출처 표시 없이 복제, 수정, 재배포 및 상업적 이용이 가능합니다.

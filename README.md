@@ -8,7 +8,7 @@
 
 ## 授权
 
-原创插件源码和说明书采用 [CC BY-NC 4.0](LICENSE.md)。可为非商业目的分享和修改，须署名 JasenYan、附上许可链接并标明改动。
+JasenYan 将原创插件源码和说明书按 [CC0 1.0 通用](LICENSE.md) 贡献至公有领域。可复制、修改、再分发和商用，无需署名。[Creative Commons 官方说明](https://creativecommons.org/publicdomain/zero/1.0/) · [官方法律文本](https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 
 支持平台：
 - PlayStation Store

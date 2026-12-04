@@ -22,4 +22,4 @@ If covers are missing, wait for the page to finish loading and rescan. On Ninten
 
 ## License
 
-You may share and modify the plugin and documentation for noncommercial purposes. Credit JasenYan, link to the license and indicate any changes. [CC BY-NC 4.0](../LICENSE.md)
+JasenYan dedicates the original source code and documentation to the public domain under [CC0 1.0 Universal](../LICENSE.md). Copying, modification, redistribution and commercial use are allowed without attribution.
