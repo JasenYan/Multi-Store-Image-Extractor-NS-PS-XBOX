@@ -60,9 +60,15 @@ function loadSettings() {
 function saveSettings() {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify({ width: $('width').value, format: $('format').value }));
 }
-function status(message) { $('status').textContent = message || ''; }
+let statusText;
+function status(message) {
+  statusText = typeof message === 'function' ? message : () => message;
+  $('status').textContent = statusText();
+}
+const translatedStatus = (key, ...values) => status(() => t(key, ...values));
+const displayName = item => item.name ?? t(item.manual ? 'manualImage' : 'unknown');
 function currentFormatLabel() {
-  return { raw: '原始格式', jpg: 'JPG', png: 'PNG' }[$('format').value] || '下载';
+  return { raw: t('raw'), jpg: 'JPG', png: 'PNG' }[$('format').value] || t('raw');
 }
 function getConfig(platform) { return PLATFORMS[platform] || null; }
 function getHdUrl(item) {
@@ -71,7 +77,7 @@ function getHdUrl(item) {
 }
 function visible() {
   const q = $('filter').value.trim().toLocaleLowerCase();
-  return items.filter(x => x.name.toLocaleLowerCase().includes(q));
+  return items.filter(x => displayName(x).toLocaleLowerCase().includes(q));
 }
 function updatePlatformInfo() {
   const box = $('platformInfo');
@@ -82,22 +88,16 @@ function updatePlatformInfo() {
     return;
   }
   $('width').disabled = busy || !cfg.supportsWidth;
-  if (cfg.supportsWidth) {
-    box.textContent = `当前页面：${cfg.label} · 支持 512 / 1024 / 2048 宽度请求。`;
-  } else if (currentPlatform === 'nintendo') {
-    box.textContent = `当前页面：${cfg.label} · 兼容 upload / fetch 图片路径，自动移除尺寸及裁切参数。`;
-  } else if (currentPlatform === 'xbox') {
-    box.textContent = `当前页面：${cfg.label} · 自动移除 q / w / h 缩略参数，获取方形高清封面。`;
-  }
+  box.textContent = t('page', cfg.label);
 }
 function refreshCount() {
   const v = visible();
-  $('count').textContent = `显示 ${v.length}/${items.length} · 已选 ${selected.size}`;
+  $('count').textContent = t('count', v.length, items.length, selected.size);
   $('all').checked = v.length > 0 && v.every(x => selected.has(x.id));
   $('all').indeterminate = v.some(x => selected.has(x.id)) && !$('all').checked;
   $('all').disabled = busy || !v.length;
   $('batch').disabled = busy || !selected.size;
-  $('batch').textContent = `下载选中 ${currentFormatLabel()}`;
+  $('batch').textContent = t('batch', currentFormatLabel());
 }
 function makeButton(text, fn, secondary = false) {
   const b = document.createElement('button');
@@ -112,7 +112,7 @@ function render() {
   const box = $('results');
   box.replaceChildren();
   $('empty').hidden = v.length > 0;
-  $('empty').textContent = items.length ? '没有匹配的游戏。' : '未找到封面。请确认已打开支持的平台页面，并等待卡片加载完成后重新扫描。';
+  $('empty').textContent = t(items.length ? 'noMatch' : 'empty');
   for (const x of v) {
     const card = document.createElement('article');
     card.className = 'item';
@@ -120,7 +120,7 @@ function render() {
     const img = document.createElement('img');
     img.className = 'thumb';
     img.loading = 'lazy';
-    img.alt = x.name;
+    img.alt = displayName(x);
     img.src = x.thumb || getHdUrl(x);
 
     const info = document.createElement('div');
@@ -137,26 +137,26 @@ function render() {
       refreshCount();
     });
     const text = document.createElement('span');
-    text.textContent = x.name;
+    text.textContent = displayName(x);
     label.append(check, text);
 
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.textContent = `${getConfig(x.platform)?.label || x.platform} · ${x.link ? '已识别详情链接' : '仅识别图片'}`;
+    meta.textContent = `${getConfig(x.platform)?.label || x.platform} · ${t(x.link ? 'detail' : 'imageOnly')}`;
 
     const actions = document.createElement('div');
     actions.className = 'actions';
     const preview = document.createElement('a');
-    preview.textContent = '原图';
+    preview.textContent = t('preview');
     preview.href = getHdUrl(x);
     preview.target = '_blank';
     preview.rel = 'noopener noreferrer';
-    const copy = makeButton('复制链接', async () => {
+    const copy = makeButton(t('copy'), async () => {
       try {
         await navigator.clipboard.writeText(getHdUrl(x));
-        status(`已复制：${x.name}`);
+        status(() => t('copied', displayName(x)));
       } catch (e) {
-        status(`复制失败：${e.message}`);
+        translatedStatus('copyError', e.message);
       }
     }, true);
     const download = makeButton(currentFormatLabel(), () => runDownloads([x]));
@@ -199,7 +199,7 @@ function extFromMime(mime, fallback = 'bin') {
 }
 async function fetchImage(url) {
   const response = await fetch(url, { credentials: 'omit', headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.9,*/*;q=0.1' } });
-  if (!response.ok) throw Error(`图片请求失败 HTTP ${response.status}`);
+  if (!response.ok) throw new LocalizedError('http', response.status);
   const buffer = await response.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   const mime = detectMime(bytes, response.headers.get('content-type'));
@@ -220,7 +220,7 @@ async function transcodeImage(blob, format) {
     ctx.drawImage(bitmap, 0, 0);
     const mime = format === 'png' ? 'image/png' : 'image/jpeg';
     const out = await new Promise(resolve => canvas.toBlob(resolve, mime, format === 'jpg' ? 1 : undefined));
-    if (!out) throw Error(`${format.toUpperCase()} 转码失败`);
+    if (!out) throw new LocalizedError('transcode', format.toUpperCase());
     return out;
   } finally {
     bitmap.close();
@@ -242,7 +242,7 @@ async function downloadOne(item) {
   try {
     await chrome.downloads.download({
       url: objectUrl,
-      filename: `${cfg?.folder || 'Store Images'}/${safeName(item.name)}.${ext}`,
+      filename: `${cfg?.folder || 'Store Images'}/${safeName(displayName(item))}.${ext}`,
       conflictAction: 'uniquify',
       saveAs: false
     });
@@ -261,12 +261,14 @@ async function runDownloads(list) {
   let ok = 0;
   const failures = [];
   for (let i = 0; i < list.length; i++) {
-    status(`下载 ${i + 1}/${list.length}：${list[i].name}`);
+    const item = list[i];
+    const position = i + 1;
+    status(() => t('progress', position, list.length, displayName(item)));
     try {
       await downloadOne(list[i]);
       ok++;
     } catch (e) {
-      failures.push(`${list[i].name}（${e.message}）`);
+      failures.push({ item, error: e });
     }
   }
   busy = false;
@@ -275,18 +277,23 @@ async function runDownloads(list) {
   $('filter').disabled = false;
   updatePlatformInfo();
   render();
-  status(`已发起 ${ok}/${list.length} 个 ${currentFormatLabel()} 下载。${failures.length ? ' 失败：' + failures.join('；') : ''}`);
+  const format = $('format').value;
+  status(() => {
+    const summary = t('done', ok, list.length, format === 'raw' ? t('raw') : format.toUpperCase());
+    const details = failures.map(({ item, error }) => displayName(item) + ' (' + errorText(error) + ')');
+    return details.length ? summary + ' ' + t('failed', details.join(' · ')) : summary;
+  });
 }
 
 async function scan() {
   if (busy) return;
   $('scan').disabled = true;
-  status('正在读取当前页面…');
+  translatedStatus('reading');
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) throw Error('无法读取当前标签页。');
+    if (!tab?.id) throw new LocalizedError('noTab');
     if (!/^https:\/\/(?:store\.playstation\.com|(?:www\.)?nintendo\.com|www\.xbox\.com)\//i.test(tab.url || '')) {
-      throw Error('请先打开 PlayStation Store、Nintendo 或 Xbox 商店页面。');
+      throw new LocalizedError('unsupported');
     }
     const result = await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['scanner.js'] });
     const payload = result[0]?.result || {};
@@ -295,15 +302,15 @@ async function scan() {
     items = (payload.items || []).map((x, idx) => ({ ...x, id: `${x.platform}:${x.base}:${idx}` }));
     selected.clear();
     if (items.length) {
-      status(`扫描完成：识别到 ${items.length} 张封面。`);
+      translatedStatus('found', items.length);
     } else {
-      status('当前没有识别到封面，可等待页面加载完成后重新扫描。');
+      translatedStatus('empty');
     }
   } catch (e) {
     items = [];
     selected.clear();
     currentPlatform = null;
-    status(e.message || String(e));
+    status(() => errorText(e));
   } finally {
     $('scan').disabled = false;
     $('diagnostics').hidden = currentPlatform !== 'nintendo';
@@ -324,19 +331,24 @@ $('all').addEventListener('change', () => {
 $('batch').addEventListener('click', () => runDownloads(items.filter(x => selected.has(x.id))));
 
 $('copyDiag').addEventListener('click',async()=>{
-  if(!lastDiagnostics){status('暂无扫描信息，请重新扫描。');return;}
-  try{await navigator.clipboard.writeText(JSON.stringify(lastDiagnostics,null,2));status('已复制 Nintendo 扫描诊断信息（商品路径及图片 URL）。');}catch(e){status('复制失败：'+e.message);}
+  if(!lastDiagnostics){translatedStatus('noDiag');return;}
+  try{await navigator.clipboard.writeText(JSON.stringify(lastDiagnostics,null,2));translatedStatus('diagCopied');}catch(e){translatedStatus('copyError', e.message);}
 });
 $('manualAdd').addEventListener('click',()=>{
   if(busy)return;
   try{
-    const u=new URL($('manualUrl').value.trim());
-    if(u.protocol!=='https:'||u.hostname!=='assets.nintendo.com'||!/^\/image\/(?:upload|fetch)\//.test(u.pathname))throw Error('请粘贴 assets.nintendo.com 的图片地址。');
+    const input = $('manualUrl').value.trim();
+    const u = URL.canParse(input) ? new URL(input) : null;
+    if(!u || u.protocol!=='https:'||u.hostname!=='assets.nintendo.com'||!/^\/image\/(?:upload|fetch)\//.test(u.pathname))throw new LocalizedError('badUrl');
     const base=PLATFORMS.nintendo.hdUrl(u.href);
-    const name=$('manualName').value.trim()||'Nintendo 素材';
-    if(!items.some(x=>x.base===base))items.push({id:'nintendo:'+base,platform:'nintendo',name,base,thumb:u.href,link:''});
-    $('filter').value='';render();status('已添加手动图片，可直接下载或复制高清链接。');
-  }catch(e){status(e.message);}
+    const name=$('manualName').value.trim()|| null;
+    if(!items.some(x=>x.base===base))items.push({id:'nintendo:'+base,platform:'nintendo',name,manual:true,base,thumb:u.href,link:''});
+    $('filter').value='';render();translatedStatus('added');
+  }catch(e){status(() => errorText(e));}
 });
 loadSettings();
+initializeLanguage(() => {
+  if (statusText) status(statusText);
+  render();
+});
 scan();

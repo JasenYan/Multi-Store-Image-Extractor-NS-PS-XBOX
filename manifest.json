@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "多平台商店高清素材提取器",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "提取 PlayStation Store、Nintendo eShop、Xbox 商店页面中的封面素材，生成高清链接并下载为原始格式 / JPG / PNG。",
   "permissions": [
     "activeTab",

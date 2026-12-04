@@ -1,48 +1,51 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>多平台商店高清素材提取器</title>
+  <title>HD Store Image Extractor</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
 <header>
   <div class="eyebrow">PLAYSTATION · NINTENDO · XBOX</div>
-  <h1>高清素材提取器 <span>v1.2.2</span></h1>
-  <p>从当前商店页面提取封面，按游戏名快速保存原始格式 / JPG / PNG。</p>
+  <h1><span data-i18n="title"></span> <span>v1.3.0</span></h1>
+  <p data-i18n="intro"></p>
+  <label class="language"><span data-i18n="language"></span> <select id="language"></select></label>
 </header>
 <main>
   <div class="tools">
-    <input id="filter" type="search" placeholder="筛选游戏名称…" aria-label="筛选游戏名称">
-    <select id="width" aria-label="请求图片宽度">
+    <input id="filter" type="search" data-placeholder="filter" data-label="filter">
+    <select id="width" data-label="width">
       <option value="512">512 px</option>
       <option value="1024" selected>1024 px</option>
       <option value="2048">2048 px</option>
     </select>
-    <select id="format" aria-label="下载格式">
-      <option value="raw">原始格式</option>
+    <select id="format" data-label="format">
+      <option value="raw" data-i18n="raw"></option>
       <option value="jpg" selected>JPG</option>
       <option value="png">PNG</option>
     </select>
-    <button id="scan" class="secondary">重新扫描</button>
+    <button id="scan" class="secondary" data-i18n="scan"></button>
   </div>
   <div class="toolbar">
-    <label><input type="checkbox" id="all"> 全选当前结果</label>
-    <span id="count">正在扫描…</span>
-    <button id="batch" disabled>下载选中</button>
+    <label><input type="checkbox" id="all"> <span data-i18n="all"></span></label>
+    <span id="count"></span>
+    <button id="batch" disabled></button>
   </div>
   <div id="status" role="status" aria-live="polite"></div>
   <div id="platformInfo" class="platform-info"></div>
   <div id="results" class="results"></div>
-  <div id="empty" hidden>未找到封面。请确认已打开支持的平台页面，并等待卡片加载完成后重新扫描。</div>
+  <div id="empty" hidden></div>
   <details id="diagnostics" hidden style="margin-top:10px">
-    <summary> Nintendo 识别失败？手动导入 / 复制诊断</summary>
-    <p style="color:#536078;margin:7px 0">右键商店封面 → 复制图片地址，粘贴下方即可获取高清图。</p>
-    <div class="tools"><input id="manualUrl" placeholder="Nintendo 图片地址" type="search"><input id="manualName" placeholder="游戏名称（可选）" type="search"><button id="manualAdd">添加</button><button id="copyDiag" class="secondary">复制诊断</button></div>
+    <summary data-i18n="diagnostics"></summary>
+    <p style="color:#536078;margin:7px 0" data-i18n="instructions"></p>
+    <div class="tools"><input id="manualUrl" data-placeholder="manualUrl" data-label="manualUrl" type="search"><input id="manualName" data-placeholder="manualName" data-label="manualName" type="search"><button id="manualAdd" data-i18n="add"></button><button id="copyDiag" class="secondary" data-i18n="copyDiag"></button></div>
   </details>
 </main>
-<footer>仅处理当前已加载内容 · PS 支持宽度切换 · Nintendo / Xbox 按原始高清规则获取</footer>
+<footer data-i18n="footer"></footer>
+<script src="translations.js"></script>
+<script src="i18n.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

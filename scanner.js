@@ -39,7 +39,7 @@
       if (!generic(text)) return text;
     }
     const lines = (card.innerText || '').split('\n').map(normalizeText).filter(s => s && !/^(?:free|demo|bundle|download|buy|wishlist|nintendo switch|xbox|ps5|ps4|[\$€£¥￥]|\d+[.,]\d{2})$/i.test(s));
-    return lines[0] || '未识别名称';
+    return lines[0] || null;
   }
 
   function findCard(img) {
@@ -53,7 +53,7 @@
       const old = map.get(key);
       if (!old) {
         map.set(key, item);
-      } else if ((old.name || '').startsWith('未识别') && !(item.name || '').startsWith('未识别')) {
+      } else if (!old.name && item.name) {
         map.set(key, item);
       }
     }
@@ -93,7 +93,7 @@
       const link = a ? new URL(a.href, location.href).href : '';
       const key = best.url;
       const old = candidates.get(key);
-      if (!old || (old.name.startsWith('PS Store ') && !name.startsWith('PS Store '))) {
+      if (!old || ((!old.name || old.name.startsWith('PS Store ')) && name && !name.startsWith('PS Store '))) {
         candidates.set(key, { platform: 'ps', name, link, base: best.url, thumb: best.thumb });
       }
     };
@@ -194,7 +194,7 @@
       }
       const line=(a?.innerText||card.innerText||'').split('\n').map(clean).find(t=>t&&!/^(?:\$|\d|games$|shop$|regular price|sale price|nintendo switch)/i.test(t));
       if(line)return line;
-      return a ? decodeURIComponent(keyLink(a).split('/').pop()).replace(/-switch(?:-2)?$/i,'').replace(/-/g,' ') : '未识别名称';
+      return a ? decodeURIComponent(keyLink(a).split('/').pop()).replace(/-switch(?:-2)?$/i,'').replace(/-/g,' ') : null;
     };
     const put=(url,name,link,score)=>{
       const base=hd(url);const previous=items.get(base);
